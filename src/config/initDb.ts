@@ -2,10 +2,7 @@
 import { pool } from "./db";
 
 const createTableQuery = `
-    -- =================================
-    -- 1. USERS TABLE
-    -- =================================
-
+   
     CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         name VARCHAR(100) NOT NULL,
@@ -17,10 +14,6 @@ const createTableQuery = `
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
-
-    -- =================================
-    -- 2. EVENTS TABLE
-    -- =================================
 
     CREATE TABLE IF NOT EXISTS events (
         id SERIAL PRIMARY KEY,
@@ -43,10 +36,6 @@ const createTableQuery = `
     );
 
 
-    -- =================================
-    -- 3. BOOKINGS TABLE
-    -- =================================
-
     CREATE TABLE IF NOT EXISTS bookings (
         id SERIAL PRIMARY KEY,
         event_id INT NOT NULL
@@ -62,55 +51,6 @@ const createTableQuery = `
         created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
-
-
-    -- =================================
-    -- 4. UPDATED_AT TRIGGER FUNCTION
-    -- =================================
-
-    CREATE OR REPLACE FUNCTION update_updated_at()
-    RETURNS TRIGGER AS $$
-    BEGIN
-        NEW.updated_at = CURRENT_TIMESTAMP;
-        RETURN NEW;
-    END;
-    $$ LANGUAGE plpgsql;
-
-
-    -- =================================
-    -- 5. USERS UPDATED_AT TRIGGER
-    -- =================================
-
-    DROP TRIGGER IF EXISTS users_updated_at ON users;
-
-    CREATE TRIGGER users_updated_at
-    BEFORE UPDATE ON users
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at();
-
-
-    -- =================================
-    -- 6. EVENTS UPDATED_AT TRIGGER
-    -- =================================
-
-    DROP TRIGGER IF EXISTS events_updated_at ON events;
-
-    CREATE TRIGGER events_updated_at
-    BEFORE UPDATE ON events
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at();
-
-
-    -- =================================
-    -- 7. BOOKINGS UPDATED_AT TRIGGER
-    -- =================================
-
-    DROP TRIGGER IF EXISTS bookings_updated_at ON bookings;
-
-    CREATE TRIGGER bookings_updated_at
-    BEFORE UPDATE ON bookings
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at();
 `;
 
 export const initDatabase = async () => {
